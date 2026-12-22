@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { addAddress, login, register, requestPasswordReset, resetPassword, updateProfile, type FormState } from "@/app/account/actions";
-import { COUNTRIES } from "@/config/countries";
-import { Field, inputClass, Notice, SubmitButton } from "@/components/ui/Form";
+import { CountryFields } from "@/components/ui/CountryFields";
+import { Field, Notice, SubmitButton } from "@/components/ui/Form";
 
 function Message({ state }: { state: FormState }) {
   if (state?.error) return <Notice kind="error">{state.error}</Notice>;
@@ -80,20 +80,7 @@ export function AddressForm({ back, countries }: { back?: string; countries: str
       <Field label="Phone" name="phone" type="tel" autoComplete="tel" required placeholder="+44 7700 900123" hint="With the country code, e.g. +44." />
       <Field label="Address line 1" name="line1" autoComplete="address-line1" required />
       <Field label="Address line 2" name="line2" autoComplete="address-line2" />
-      <Field label="City" name="city" autoComplete="address-level2" required />
-      <Field label="Postcode" name="postcode" autoComplete="postal-code" required />
-      <label className="block text-[14px] text-ink sm:col-span-2">
-        <span className="font-bold">
-          Country<span className="text-[#c0392b]"> *</span>
-        </span>
-        <select name="country" defaultValue="GB" autoComplete="country" className={`${inputClass} mt-[6px]`}>
-          {COUNTRIES.filter(([code]) => countries.includes(code)).map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CountryFields countries={countries} />
       <div className="sm:col-span-2">
         <SubmitButton variant="plain">Save address</SubmitButton>
       </div>

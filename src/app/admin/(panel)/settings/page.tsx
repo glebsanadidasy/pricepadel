@@ -84,7 +84,7 @@ export default async function SettingsPage() {
 
         <Card title="Currencies for customers">
           <form action={saveCurrencies} className="space-y-[8px]">
-            <p>Prices are kept in GBP and shown / charged in the chosen currencies. If none of them has a fresh rate, GBP is used and a warning appears.</p>
+            <p>Prices are kept in GBP and shown / charged in the chosen currencies. If none of them has a fresh rate, the last known rate is used and a warning appears.</p>
             {(["EUR", "GBP", "USD"] as const).map((c) => (
               <label key={c} className="flex items-center gap-[10px]">
                 <input type="checkbox" name={`cur:${c}`} value="yes" defaultChecked={s.currencies.includes(c)} /> {c}
@@ -100,7 +100,7 @@ export default async function SettingsPage() {
         <Card title="Exchange rates">
           <p>
             Prices are kept in GBP. Shown rate = ECB reference rate (updated daily) + margin, or your manual rate. A rate older than 3 days switches that
-            currency off. Customers pay exactly the amount shown.
+            currency off, unless it is the only one left: then the last known rate stays in use. Customers pay exactly the amount shown.
           </p>
           {s.fx.lastError && <p className="mt-[6px] text-[13px] text-[#c0392b]">Last ECB update failed: {s.fx.lastError}</p>}
           <form action={saveFx} className="mt-[12px] space-y-[10px]">
@@ -161,17 +161,17 @@ export default async function SettingsPage() {
           <form action={saveDelivery} className="space-y-[8px]">
             <p className="font-bold text-ink">Customer pays</p>
             <label className="flex items-center gap-[10px]">
-              Delivery, £ <input name="customerPrice" defaultValue={pounds(s.delivery.customer.price)} inputMode="decimal" className={adminInput} />
+              Delivery (same for every country), £ <input name="customerPrice" defaultValue={pounds(s.delivery.customer.price)} inputMode="decimal" className={adminInput} />
             </label>
             <label className="flex items-center gap-[10px]">
               Free from order value, £ <input name="freeFrom" defaultValue={pounds(s.delivery.customer.freeFrom)} inputMode="decimal" className={adminInput} />
             </label>
             <label className="flex items-center gap-[10px]">
               Countries (codes) <input name="countries" defaultValue={s.delivery.countries.join(", ")} className="h-[36px] w-[160px] border border-line px-[8px] text-ink" />
-              <span className="text-[13px]">GB = UK only</span>
+              <span className="text-[13px]">ALL = every country in the list, GB = UK only, or codes: GB, ES, FR</span>
             </label>
             <label className="flex flex-wrap items-center gap-[10px]">
-              Blocked postcode areas <input name="blockedPostcodes" defaultValue={s.delivery.blockedPostcodes.join(", ")} className="h-[36px] w-[200px] border border-line px-[8px] text-ink" />
+              Blocked UK postcode areas <input name="blockedPostcodes" defaultValue={s.delivery.blockedPostcodes.join(", ")} className="h-[36px] w-[200px] border border-line px-[8px] text-ink" />
               <span className="text-[13px]">GY, JE = Channel Islands, IM = Isle of Man</span>
             </label>
             <label className="flex items-center gap-[8px]">

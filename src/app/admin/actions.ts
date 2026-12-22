@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminPasswordMatches, assertAdmin, attemptKey, recordAttempt, signInAdmin, signOutAdmin, tooManyAttempts } from "@/lib/auth";
-import { isCountry } from "@/config/countries";
+import { ALL_COUNTRIES, isCountry } from "@/config/countries";
 import { readSettings, writeSettings, type CatalogSettings } from "@/lib/catalog-store";
 import { refreshFromEcb } from "@/lib/fx";
 import { testConnection } from "@/lib/gateway";
@@ -128,7 +128,8 @@ export async function saveDelivery(form: FormData) {
       .toUpperCase()
       .split(/[\s,]+/)
       .filter((c) => /^[A-Z]{2}$/.test(c) && isCountry(c));
-    if (countries.length) s.delivery.countries = [...new Set(countries)];
+    if (/\bALL\b/i.test(String(form.get("countries") ?? ""))) s.delivery.countries = [ALL_COUNTRIES];
+    else if (countries.length) s.delivery.countries = [...new Set(countries)];
     if (form.has("blockedPostcodes"))
       s.delivery.blockedPostcodes = [...new Set(String(form.get("blockedPostcodes")).toUpperCase().split(/[\s,]+/).filter((c) => /^[A-Z]{1,4}$/.test(c)))];
     s.delivery.noPoBoxes = form.get("noPoBoxes") === "yes";

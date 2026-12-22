@@ -65,7 +65,7 @@ export async function startCardPayment(order: OrderRow, paymentId: string, siteU
       country: a.country,
       address_line1: [a.line1, a.line2].filter(Boolean).join(", "),
       city: a.city,
-      postal_code: a.postcode,
+      postal_code: a.postcode || undefined, // some countries have none
     },
     items: items.map((l) => ({ name: l.name, price: money(l.minor), quantity: l.quantity })),
   });

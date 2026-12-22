@@ -16,7 +16,7 @@ test("addresses in the Channel Islands, Isle of Man, BFPO and PO boxes are refus
     await page.getByLabel("Full name").fill("Test Customer");
     await page.getByLabel("Phone").fill("+44 7700 900123");
     await page.getByLabel("Address line 1").fill(c.line1);
-    await page.getByLabel("City").fill("Town");
+    await page.getByLabel(/^City/).fill("Town");
     await page.getByLabel("Postcode").fill(c.postcode);
     await page.getByRole("button", { name: "Save address" }).click();
     await expect(page.getByText(c.message)).toBeVisible();
@@ -30,7 +30,7 @@ test("addresses in the Channel Islands, Isle of Man, BFPO and PO boxes are refus
     await page.getByLabel("Full name").fill(name);
     await page.getByLabel("Phone").fill(phone);
     await page.getByLabel("Address line 1").fill("1 High Street");
-    await page.getByLabel("City").fill("Town");
+    await page.getByLabel(/^City/).fill("Town");
     await page.getByLabel("Postcode").fill("SW1A 1AA");
     await page.getByRole("button", { name: "Save address" }).click();
     await expect(page.getByText(/first name and surname, and a phone number with the country code/)).toBeVisible();
@@ -41,7 +41,7 @@ test("addresses in the Channel Islands, Isle of Man, BFPO and PO boxes are refus
     await page.getByLabel("Full name").fill("Test Customer");
     await page.getByLabel("Phone").fill("+44 7700 900123");
     await page.getByLabel("Address line 1").fill("1 High Street");
-    await page.getByLabel("City").fill("Town");
+    await page.getByLabel(/^City/).fill("Town");
     await page.getByLabel("Postcode").fill(postcode);
     await page.getByRole("button", { name: "Save address" }).click();
     await expect(page.getByText("Address saved.")).toBeVisible();

@@ -80,7 +80,7 @@ export const privacy = (f: Facts): Policy => ({
       id: "transfers",
       title: "Transfers outside the UK",
       body: [
-        "Some of our partners are based outside the UK, including in the European Economic Area (EEA), for example fulfilment partners who send orders from the European Union. The UK recognises EEA countries as providing adequate protection for personal data.",
+        "Some of our partners are based outside the UK, including in the European Economic Area (EEA), for example fulfilment partners who send orders from the European Union. If your order is delivered outside the UK, your delivery details also go to carriers and customs in the destination country. The UK recognises EEA countries as providing adequate protection for personal data.",
         "Your data may therefore be transferred outside the UK, including to the EEA. If data is transferred to a country without UK adequacy regulations, we use a safeguard recognised by UK law, such as the UK International Data Transfer Agreement or Addendum. You can ask us for details.",
       ],
     },

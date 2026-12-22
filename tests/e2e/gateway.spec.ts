@@ -69,7 +69,7 @@ async function checkout(page: Page, surname = "Tester", register = true) {
   await page.getByLabel("Full name").fill(`Gateway ${surname}`);
   await page.getByLabel("Phone").fill("+44 7700 900123");
   await page.getByLabel("Address line 1").fill("1 Test Street");
-  await page.getByLabel("City").fill("London");
+  await page.getByLabel(/^City/).fill("London");
   await page.getByLabel("Postcode").fill("SW1A 1AA");
   await page.getByRole("button", { name: "Save address" }).click();
   await expect(page.getByRole("radio", { name: new RegExp(`Gateway ${surname}`) })).toBeVisible();
@@ -214,7 +214,7 @@ test("guest checkout sends the guest's details to the gateway", async ({ page })
   await page.getByLabel("Phone").fill("+44 7700 900456");
   await page.getByLabel("Full name").fill("Grace Guest");
   await page.getByLabel("Address line 1").fill("2 Guest Road");
-  await page.getByLabel("City").fill("Leeds");
+  await page.getByLabel(/^City/).fill("Leeds");
   await page.getByLabel("Postcode").fill("LS1 1AA");
   await page.getByLabel(/I have read and accept/).check();
   await page.getByRole("button", { name: "Pay by Wallet" }).click();
@@ -231,7 +231,7 @@ test("a price changed in the browser is never sent to the gateway", async ({ pag
   await page.getByLabel("Full name").fill("Gateway Tester");
   await page.getByLabel("Phone").fill("+44 7700 900123");
   await page.getByLabel("Address line 1").fill("1 Test Street");
-  await page.getByLabel("City").fill("London");
+  await page.getByLabel(/^City/).fill("London");
   await page.getByLabel("Postcode").fill("SW1A 1AA");
   await page.getByRole("button", { name: "Save address" }).click();
   await expect(page.getByRole("radio", { name: /Test Street/ })).toBeVisible();

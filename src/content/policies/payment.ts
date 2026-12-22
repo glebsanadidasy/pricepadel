@@ -33,7 +33,7 @@ export const payment = (f: Facts): Policy => ({
       body: [
         `Our prices are set in pounds sterling (£). They are shown and charged in ${f.currencyNames}.`,
         `To convert them we use the European Central Bank’s daily reference rate plus a margin (currently ${f.fxMargin}), or a rate we set manually. The rate in use is applied to every price you see, and **you are charged exactly the amount shown at checkout**.`,
-        "If we do not have an up-to-date exchange rate (older than 3 days), we show and charge prices in pounds sterling until a new rate is available.",
+        "If we do not have an up-to-date exchange rate (older than 3 days), we keep using the most recent rate until a new one is available.",
         "Your bank or card issuer may charge its own fees for payments in a foreign currency. We do not control or receive these fees.",
       ],
     },
@@ -41,7 +41,7 @@ export const payment = (f: Facts): Policy => ({
       id: "total",
       title: "What the total includes",
       body: [
-        `The total at checkout includes the price of the products and the delivery charge (${f.deliveryPrice} for orders under ${f.freeFrom}, free from ${f.freeFrom}). This is the final price: we do not add any other taxes or fees. You pay nothing on delivery — if a carrier asks for import tax or customs charges, contact us and we will cover them (see our [Shipping Policy](/policies/shipping)).`,
+        `The total at checkout includes the price of the products and the delivery charge (${f.deliveryPrice} for orders under ${f.freeFrom}, free from ${f.freeFrom}). We do not add any other taxes or fees. In the UK and the EU you pay nothing on delivery — if a carrier asks for import tax or customs charges, contact us and we will cover them. In other countries, customs may charge import duty and taxes, which you pay (see our [Shipping Policy](/policies/shipping)).`,
       ],
     },
     {

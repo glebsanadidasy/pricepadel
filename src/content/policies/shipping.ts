@@ -1,3 +1,4 @@
+import { EXCLUDED_COUNTRIES } from "@/config/countries";
 import type { Facts } from "./facts";
 import { UPDATED } from "./facts";
 import type { Policy } from "./types";
@@ -15,10 +16,10 @@ export const shipping = (f: Facts): Policy => ({
       id: "where",
       title: "Where we deliver",
       body: [
-        `We currently deliver to addresses in **${f.countries}** only. At checkout you can only choose a delivery address in a country we deliver to.`,
-        "This includes Northern Ireland, the Scottish Highlands and the Scottish islands.",
+        `We currently deliver to addresses in **${f.countries}**. At checkout you can only choose a delivery address in a country we deliver to.`,
+        ...(f.worldwide ? [`We cannot deliver to: ${EXCLUDED_COUNTRIES.join(", ")}.`] : []),
+        "In the UK this includes Northern Ireland, the Scottish Highlands and the Scottish islands.",
         "We cannot deliver to the Channel Islands (Jersey, Guernsey and their islands), the Isle of Man, BFPO addresses or PO boxes. Checkout will tell you if your address is one of these.",
-        "We cannot take orders for delivery to other European countries at the moment.",
       ],
     },
     {
@@ -32,7 +33,7 @@ export const shipping = (f: Facts): Policy => ({
             [`${f.freeFrom} or more`, "Free"],
           ],
         },
-        "The delivery charge is worked out from the value of the products in your cart and is shown as a separate line in your cart and at checkout before you pay. Amounts here are in pounds sterling; the delivery charge is converted at the same rate as the products and shown in the currency you pay in.",
+        "The delivery charge is worked out from the value of the products in your cart and is shown as a separate line in your cart and at checkout before you pay. It is the same for every country we deliver to. The amounts in this table use the latest exchange rate; your cart and checkout always show the exact amount in the currency you pay in.",
         "If you cancel an order or send goods back under your 14-day right to cancel, we refund the delivery charge you paid for the standard delivery option.",
       ],
     },
@@ -55,7 +56,7 @@ export const shipping = (f: Facts): Policy => ({
       id: "times",
       title: "Delivery times",
       body: [
-        "Delivery usually takes **7–10 working days after payment**. This is an estimate, not a guaranteed date. If your delivery is delayed, we will let you know.",
+        "Delivery to the UK usually takes **7–10 working days after payment**. Delivery to other countries can take longer, depending on the distance and on customs checks. These are estimates, not guaranteed dates. If your delivery is delayed, we will let you know.",
         "Unless we agree a different date with you, we deliver without undue delay and no later than 30 days after we accept your order. If we cannot deliver within that time, we will tell you, and you may cancel and get a full refund.",
       ],
     },
@@ -64,14 +65,15 @@ export const shipping = (f: Facts): Policy => ({
       title: "Where orders are sent from",
       body: [
         "We work with fulfilment partners. Your order may be sent from outside the UK, including from the European Union (for example from Spain).",
-        "**You do not pay anything on delivery.** The price at checkout is final. If a carrier asks you for import VAT, customs duty or a handling fee, please don’t pay it — contact us and we will cover these costs.",
+        "**In the UK and the EU you pay nothing on delivery**: if a carrier asks you for import VAT, customs duty or a handling fee, please don’t pay it — contact us and we will cover these costs.",
+        "**In all other countries, import duty, taxes and customs handling fees are yours to pay.** They are set by your country’s customs, are not included in our prices, and we cannot tell you the amount in advance. Your local customs office can.",
       ],
     },
     {
       id: "receiving",
       title: "Receiving your order",
       body: [
-        "Please check that your delivery address is complete and correct, including the postcode. If it is wrong, delivery can be delayed or fail.",
+        "Please check that your delivery address is complete and correct, including the postcode if your country uses one. If it is wrong, delivery can be delayed or fail.",
         "If nobody is in, the carrier usually tries again the next working day. Where the carrier allows it, you can choose to have the parcel delivered to a nearby address or collection point instead. If a parcel is returned to us, we will contact you to arrange what happens next.",
         "The goods are your responsibility once they are delivered to you or to someone you nominate.",
       ],

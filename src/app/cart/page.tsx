@@ -5,6 +5,8 @@ import { PageHero } from "@/components/layout/PageHero";
 import { NoPhoto } from "@/components/shop/ProductCard";
 import { LimeButton } from "@/components/ui/Button";
 import { SubmitButton } from "@/components/ui/Form";
+import { deliveryArea } from "@/config/countries";
+import { readSettings } from "@/lib/catalog-store";
 import { MAX_QTY, readCart, resolveCart } from "@/lib/cart";
 import { getMoney } from "@/lib/currency";
 import { removeFromCart, setCartQty } from "./actions";
@@ -84,7 +86,7 @@ export default async function CartPage() {
                   <dd className="text-ink">{money.format(cart.subtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt>{cart.delivery === 0 ? "Free delivery" : "Delivery (UK)"}</dt>
+                  <dt>{cart.delivery === 0 ? "Free delivery" : "Delivery"}</dt>
                   <dd className="text-ink">{money.format(cart.delivery)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-line pt-[10px] text-[17px] font-bold text-ink">
@@ -93,7 +95,7 @@ export default async function CartPage() {
                 </div>
               </dl>
               <p className="mt-[8px] text-[13px] leading-[19px] text-[#888]" data-testid="delivery-terms">
-                Delivery to the UK: {money.format(cart.deliveryPrice)}, free on orders of {money.format(cart.freeFrom)} or more.
+                Delivery to {deliveryArea(readSettings().delivery.countries)}: {money.format(cart.deliveryPrice)}, free on orders of {money.format(cart.freeFrom)} or more.
                 {cart.delivery > 0 && ` Add ${money.format(cart.freeFrom - cart.subtotal)} more for free delivery.`}
               </p>
               <p className="mt-[6px] text-[13px] leading-[19px] text-[#888]">Prices and stock are checked again at checkout.</p>

@@ -82,7 +82,7 @@ export async function checkoutToGateway(page: Page) {
     await page.getByLabel("Full name").fill("Test Customer");
     await page.getByLabel("Phone").fill("+44 7700 900123");
     await page.getByLabel("Address line 1").fill("1 Test Street");
-    await page.getByLabel("City").fill("London");
+    await page.getByLabel(/^City/).fill("London");
     await page.getByLabel("Postcode").fill("SW1A 1AA");
     await page.getByRole("button", { name: "Save address" }).click();
     await expect(page.getByRole("radio", { name: /Test Street/ })).toBeVisible();

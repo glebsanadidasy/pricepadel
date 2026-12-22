@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { ALL_COUNTRIES, deliveryArea, expandCountries } from "@/config/countries";
 import type { Audience, Category, DescriptionBlock } from "./catalog-types";
 
 /**
@@ -54,13 +55,14 @@ export type CatalogSettings = {
   /** Planning assumptions for the margin report (not charged to anyone). */
   assumptions: { gatewayFeePct: number };
   /**
-   * Customer delivery: `price` (pence) for orders below `freeFrom` (pence), free from it; `countries` we deliver to.
+   * Customer delivery: `price` (pence) for orders below `freeFrom` (pence), free from it; `countries` we deliver to
+   * (codes, or "ALL" for every country in config/countries.ts). One price for every country (owner, Dec 2026).
    * `ourCostTiers`: what delivery costs us, by the order's value at the source.
    */
   delivery: {
     customer: { price: number; freeFrom: number };
     countries: string[];
-    /** Postcode areas we can't deliver to (start of the postcode), plus PO boxes when `noPoBoxes`. */
+    /** UK postcode areas we can't deliver to (start of the postcode), plus PO boxes when `noPoBoxes`. */
     blockedPostcodes: string[];
     noPoBoxes: boolean;
     ourCostTiers: DeliveryTier[];
@@ -85,7 +87,7 @@ export const DEFAULT_SETTINGS: CatalogSettings = {
   assumptions: { gatewayFeePct: 3 },
   delivery: {
     customer: { price: 1295, freeFrom: 10000 },
-    countries: ["GB"],
+    countries: [ALL_COUNTRIES],
     // Channel Islands (Guernsey GY, Jersey JE), Isle of Man (IM), British Forces (BFPO).
     blockedPostcodes: ["GY", "JE", "IM", "BFPO"],
     noPoBoxes: true,
@@ -185,14 +187,18 @@ export function customerDelivery(subtotal: number, s: CatalogSettings) {
   return subtotal >= s.delivery.customer.freeFrom ? 0 : s.delivery.customer.price;
 }
 
+/** Codes of the countries we deliver to now. */
+export const deliveryCountries = (s: CatalogSettings) => expandCountries(s.delivery.countries);
+
 const PO_BOX = /\bP\.?\s*O\.?\s*BOX\b|\bPOST\s*OFFICE\s*BOX\b|\bPOBOX\b/i;
 
 /** Why we can't deliver to this address (customer-facing message), or null. */
 export function deliveryBlock(a: { country: string; postcode: string; line1: string; line2: string }, s: CatalogSettings): string | null {
-  if (!s.delivery.countries.includes(a.country)) return "We currently deliver to the UK only.";
+  if (!deliveryCountries(s).includes(a.country)) return `Sorry, we can’t deliver to this country. We currently deliver to ${deliveryArea(s.delivery.countries)}.`;
   const pc = a.postcode.toUpperCase().replace(/\s+/g, "");
   // A blocked area matches only as a whole postcode area: "IM1 1AA" is the Isle of Man, but "IP…" or "IMx" letters elsewhere are not.
-  if (s.delivery.blockedPostcodes.some((b) => pc.startsWith(b.toUpperCase()) && (b.toUpperCase() === "BFPO" || /\d/.test(pc.charAt(b.length)))))
+  // UK only: other countries' postcodes can start with the same letters.
+  if (a.country === "GB" && s.delivery.blockedPostcodes.some((b) => pc.startsWith(b.toUpperCase()) && (b.toUpperCase() === "BFPO" || /\d/.test(pc.charAt(b.length)))))
     return "Sorry, we can’t deliver to the Channel Islands, the Isle of Man or BFPO addresses. Please use another UK address.";
   if (s.delivery.noPoBoxes && (PO_BOX.test(a.line1) || PO_BOX.test(a.line2))) return "Sorry, we can’t deliver to PO boxes. Please use a street address.";
   return null;

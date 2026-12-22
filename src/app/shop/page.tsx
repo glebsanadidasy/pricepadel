@@ -5,7 +5,8 @@ import { AutoSubmit } from "@/components/shop/AutoSubmit";
 import { FilterToggle } from "@/components/shop/FilterToggle";
 import { ProductCard, toCard } from "@/components/shop/ProductCard";
 import { Icon } from "@/components/ui/Icon";
-import { filterOptions, listProducts, parseFilters, PRICE_BANDS, showingTestProducts, SORTS, type Filters } from "@/lib/catalog";
+import type { CurrencyCode } from "@/config/currency";
+import { bandLabel, filterOptions, listProducts, parseFilters, PRICE_BANDS, showingTestProducts, SORTS, type Filters } from "@/lib/catalog";
 import { AUDIENCE_LABELS, CATEGORY_LABELS, type Audience, type Category } from "@/lib/catalog-types";
 import { getMoney } from "@/lib/currency";
 
@@ -59,13 +60,13 @@ function pageHref(params: Record<string, string | string[] | undefined>, page: n
   return s ? `/shop?${s}` : "/shop";
 }
 
-function activeChips(f: Filters) {
+function activeChips(f: Filters, currency: CurrencyCode) {
   const chips: { label: string; param: string; value: string }[] = [];
   f.category.forEach((c) => chips.push({ label: CATEGORY_LABELS[c], param: "category", value: c }));
   f.audience.forEach((a) => chips.push({ label: AUDIENCE_LABELS[a], param: "for", value: a }));
   f.brand.forEach((b) => chips.push({ label: b, param: "brand", value: b }));
   f.size.forEach((s) => chips.push({ label: s, param: "size", value: s }));
-  if (f.price) chips.push({ label: PRICE_BANDS.find((b) => b.value === f.price)!.label, param: "price", value: f.price });
+  if (f.price) chips.push({ label: bandLabel(f.price, currency), param: "price", value: f.price });
   return chips;
 }
 
@@ -78,11 +79,11 @@ function withoutParam(params: Record<string, string | string[] | undefined>, par
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  const f = parseFilters(params);
   const money = await getMoney();
+  const f = parseFilters(params, money.rate);
   const products = listProducts(f);
   const opts = filterOptions(f);
-  const chips = activeChips(f);
+  const chips = activeChips(f, money.currency);
   const pages = Math.max(1, Math.ceil(products.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(Array.isArray(params.page) ? params.page[0] : params.page) || 1));
   const shown = products.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -103,7 +104,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <form action="/shop" method="get" aria-label="Filter products" className="lg:sticky lg:top-[20px] lg:self-start">
             <AutoSubmit />
             <FilterToggle count={chips.length}>
-              <FilterGroups f={f} opts={opts} brands={brands} sizes={sizes} />
+              <FilterGroups currency={money.currency} f={f} opts={opts} brands={brands} sizes={sizes} />
             </FilterToggle>
             {f.sort !== "featured" && <input type="hidden" name="sort" value={f.sort} />}
             <noscript>
@@ -203,7 +204,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   );
 }
 
-function FilterGroups({ f, opts, brands, sizes }: { f: Filters; opts: ReturnType<typeof filterOptions>; brands: string[]; sizes: string[] }) {
+function FilterGroups({ currency, f, opts, brands, sizes }: { currency: CurrencyCode; f: Filters; opts: ReturnType<typeof filterOptions>; brands: string[]; sizes: string[] }) {
   return (
     <>
       <Group title="Category">
@@ -225,7 +226,7 @@ function FilterGroups({ f, opts, brands, sizes }: { f: Filters; opts: ReturnType
       <Group title="Price">
         <Check name="price" value="" label="Any price" checked={!f.price} type="radio" />
         {PRICE_BANDS.map((b) => (
-          <Check key={b.value} name="price" value={b.value} label={b.label} checked={f.price === b.value} count={opts.price.get(b.value) ?? 0} type="radio" />
+          <Check key={b.value} name="price" value={b.value} label={bandLabel(b.value, currency)} checked={f.price === b.value} count={opts.price.get(b.value) ?? 0} type="radio" />
         ))}
       </Group>
       <Group title="Size" open={f.size.length > 0}>

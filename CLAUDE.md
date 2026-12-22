@@ -24,11 +24,11 @@ Replacement for the old pricepadel.com, which was lost after the hosting was hac
 - Padel rackets, shoes, bags, balls, apparel and accessories for men, women and kids.
 - Sizes and colours are product **variants**.
 - **Guest checkout** (owner, stage 8) or an optional customer account; wishlist, cart, admin panel, order e-mails.
-  Guests give every field the payment provider needs (e-mail, first name + surname, phone with country code, UK address);
+  Guests give every field the payment provider needs (e-mail, first name + surname, phone with country code, delivery address);
   they get a private order link by e-mail (token stored only as SHA-256) and a cookie `pp_order_<number>` in the browser that ordered.
   Accounts still need a confirmed e-mail.
 - Payment **only by Visa or Mastercard on the payment gateway's hosted page** (no card entry on our site).
-- Currencies: EUR, GBP, USD. Sales to the UK and Europe.
+- Customer currency: EUR only. Sales to 180 countries (stage 10 below).
 
 ## Business data
 - Seller: **HYPERION MOTION LTD, trading as Price Padel** (owner, stage 4). Company number 17358996.
@@ -105,7 +105,7 @@ up to 5 photos in the best quality. Categories: rackets, shoes, apparel, bags, b
   minimum amount are editable in admin. Margin reports also show a card-fee assumption (default 3 %, editable).
 - Source prices already include VAT (final prices).
 - Customer delivery (owner, stage 4): **£12.95 for orders under £100, free from £100**, editable in the admin panel.
-  Shown on the product page, in the cart and at checkout, never with delivery-time promises. **UK only** for now.
+  Shown on the product page, in the cart and at checkout, never with delivery-time promises. Same price for every country (stage 10).
   Our own delivery cost (what we pay) is kept in the admin panel: £12.95 under £85, £6.95 from £85 to £169.99, free from £170.
 - Price and stock refresh command without re-downloading photos. Out-of-stock products and variants are hidden.
 
@@ -124,9 +124,9 @@ up to 5 photos in the best quality. Categories: rackets, shoes, apparel, bags, b
 
 ## Stage 5 decisions (owner, 6 Nov)
 - Delivery: UK incl. Northern Ireland, Scottish Highlands and islands; not Channel Islands, Isle of Man, BFPO, PO boxes
-  (configurable blocklist, clear message at address entry and checkout). No orders from Europe yet.
+  (configurable blocklist, clear message at address entry and checkout). Other countries: see stage 10.
   Usual delivery 7–10 working days after payment (an estimate; tell the customer about delays). Tracking number e-mailed on dispatch.
-  Orders may ship from the EU incl. Spain. The customer pays nothing on delivery: if a carrier asks for duty/import VAT, we pay.
+  Orders may ship from the EU incl. Spain. The customer pays nothing on delivery: if a carrier asks for duty/import VAT, we pay (UK and EU only, stage 10).
 - Orders accepted or declined within 2 working days of payment; refund for unavailable items ASAP, at most 14 days.
 - E-mails answered within 2 working days; complaints acknowledged within 2 working days, full answer within 14 days. No ADR scheme.
 - Customers must be 18+. Change-of-mind returns: customer pays postage; faulty / wrong item: we pay.
@@ -144,15 +144,23 @@ up to 5 photos in the best quality. Categories: rackets, shoes, apparel, bags, b
 - Checkout button: **"Pay by Wallet"** with the wallet logo (`public/images/payment/wallet.png`, neutral file name). The provider's
   name still never appears in text, code or e-mails. Logo use must be allowed by the gateway agreement (launch-checklist.md).
 - Customer currency: **EUR only** (admin setting `currencies`, first = default). Prices stay in GBP and are converted with the ECB
-  rate + margin; the customer pays exactly the amount shown. No fresh EUR rate → GBP is shown and the admin is warned.
+  rate + margin; the customer pays exactly the amount shown. No fresh EUR rate → the last known rate stays in use and the admin is warned (stage 10; never GBP).
 - The local payment simulation is used only when NO gateway keys are set. Keys set but refused (e.g. live mode blocked) →
   "card payment temporarily unavailable", never a silent simulation.
+
+## Stage 10 decisions (owner, 22 Dec) — replace older rules where they differ
+- Delivery to every country except: Sudan, Dem. Rep. of the Congo, Iran, Mali, Myanmar, North Korea, South Sudan, Syria, Yemen, Afghanistan,
+  Belarus, Central African Republic, Cuba, Haiti, Iraq, Russia, Somalia, Venezuela, Zimbabwe. List: `src/config/countries.ts` (180 countries);
+  admin setting `delivery.countries`: "ALL" or codes.
+- One delivery price for the whole world: £12.95, free from £100 (shown in euros).
+- Import duty / tax: we pay in the UK and the EU; elsewhere the customer pays and is told so at checkout, on the order and by e-mail.
+- Customers see euros everywhere (orders, e-mails, policies, price filter). Prices are still stored in GBP.
 
 ## Not to copy from the mockup as-is
 - Without owner confirmation do not show: best price guarantee, free delivery, fast delivery, in stock,
   used on the World Padel Tour, "tested, trusted and loved", PCI DSS / 3D Secure badges, 10% discount, the popup.
 - Counters 256+, 15+, 220+: only from the real catalogue; hidden while there is no data.
-- Delivery area: UK only for now (stage 4), without delivery-time promises.
+- Delivery area: stage 10, without delivery-time promises.
 - "No thanks, I'll pay full price" → neutral wording.
 - Do not carry over YouTube layers, internal layer names or old file names. All public files get new neutral names.
 - Racket Finder block hidden for now (separate stage).

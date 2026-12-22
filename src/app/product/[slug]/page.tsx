@@ -7,17 +7,18 @@ import { currentUser } from "@/lib/auth";
 import { getProduct, relatedProducts } from "@/lib/catalog";
 import { readSettings } from "@/lib/catalog-store";
 import { getMoney } from "@/lib/currency";
+import { deliveryArea } from "@/config/countries";
 import { db } from "@/lib/db";
 import { AUDIENCE_LABELS, CATEGORY_LABELS } from "@/lib/catalog-types";
 
 type Props = { params: Promise<{ slug: string }> };
 
 /** Delivery terms (no delivery-time promises). Delivery is always its own line before payment. */
-function DeliveryNote({ price, freeFrom }: { price: string; freeFrom: string }) {
+function DeliveryNote({ area, price, freeFrom }: { area: string; price: string; freeFrom: string }) {
   return (
     <p className="mt-[10px] text-[14px] leading-[21px] text-body">
       <span className="font-bold text-ink">
-        Delivery to the UK: {price}, free on orders of {freeFrom} or more.
+        Delivery to {area}: {price}, free on orders of {freeFrom} or more.
       </span>{" "}
       Shown as a separate line before payment.
     </p>
@@ -36,7 +37,7 @@ export default async function ProductPage({ params }: Props) {
   const related = relatedProducts(product);
   const variants = product.variants.map((v) => ({ ...v, priceLabel: money.format(v.price) }));
   const samePrice = product.variants.every((v) => v.price === product.price);
-  const delivery = readSettings().delivery.customer;
+  const { customer: delivery, countries } = readSettings().delivery;
   const user = await currentUser();
   const saved = !!user && !!db().prepare("SELECT 1 FROM wishlist WHERE user_id = ? AND product_id = ?").get(user.id, product.id);
   const details = [
@@ -73,7 +74,7 @@ export default async function ProductPage({ params }: Props) {
           variants={variants}
           priceLabel={`${samePrice ? "" : "From "}${money.format(product.price)}`}
         >
-          <DeliveryNote price={money.format(delivery.price)} freeFrom={money.format(delivery.freeFrom)} />
+          <DeliveryNote area={deliveryArea(countries)} price={money.format(delivery.price)} freeFrom={money.format(delivery.freeFrom)} />
         </VariantPicker>
         <div className="mt-[50px] grid gap-[40px] border-t border-line pt-[30px] lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-[70px]">
           <section aria-labelledby="specs-title">

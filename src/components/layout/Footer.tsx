@@ -17,7 +17,7 @@ export function Footer() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/brand/logo.svg" alt="Price Padel" width={124} height={58} className="h-[58px] w-[124px]" />
           </Link>
-          <p className="mt-[18px]">Your go-to destination for premium padel gear at fair prices. Rackets, shoes, bags and accessories for players across the UK.</p>
+          <p className="mt-[18px]">Your go-to destination for premium padel gear at fair prices. Rackets, shoes, bags and accessories for players around the world.</p>
           <p className="mt-[40px]">
             {BUSINESS.tradingAs}
             <br />

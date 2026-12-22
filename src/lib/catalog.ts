@@ -1,4 +1,5 @@
 import "server-only";
+import { convert, CURRENCIES, type CurrencyCode } from "@/config/currency";
 import { TEST_PRODUCTS } from "@/data/test-products";
 import { markupFor, offSaleReason, readCatalog, readOffers, readSettings, retailPrice, visibleImages, type CatalogProduct, type CatalogSettings, type Offer } from "./catalog-store";
 import { CATEGORY_LABELS, AUDIENCE_LABELS, type Audience, type Category, type Product } from "./catalog-types";
@@ -76,12 +77,25 @@ export function getProductById(id: string) {
   return all().find((p) => p.id === id);
 }
 
+/** Price filter, in the currency the visitor sees (minor units): "Under €50" compares the shown euro price. */
 export const PRICE_BANDS = [
-  { value: "0-50", label: "Under £50", min: 0, max: 5000 },
-  { value: "50-100", label: "£50 – £100", min: 5000, max: 10000 },
-  { value: "100-200", label: "£100 – £200", min: 10000, max: 20000 },
-  { value: "200-", label: "Over £200", min: 20000, max: Infinity },
+  { value: "0-50", min: 0, max: 5000 },
+  { value: "50-100", min: 5000, max: 10000 },
+  { value: "100-200", min: 10000, max: 20000 },
+  { value: "200-", min: 20000, max: Infinity },
 ] as const;
+type Band = (typeof PRICE_BANDS)[number];
+
+export function bandLabel(value: string, currency: CurrencyCode) {
+  const b = PRICE_BANDS.find((x) => x.value === value)!;
+  const m = (minor: number) => `${CURRENCIES[currency].symbol}${minor / 100}`;
+  return b.min === 0 ? `Under ${m(b.max)}` : b.max === Infinity ? `Over ${m(b.min)}` : `${m(b.min)} – ${m(b.max)}`;
+}
+
+const inBand = (pence: number, b: Band, rate: number) => {
+  const shown = convert(pence, rate);
+  return shown >= b.min && shown < b.max;
+};
 
 export const SORTS = [
   { value: "featured", label: "Featured" },
@@ -96,6 +110,8 @@ export type Filters = {
   audience: Audience[];
   brand: string[];
   price?: string;
+  /** 1 GBP in the visitor's currency, for the price filter. */
+  rate: number;
   size: string[];
   sort: (typeof SORTS)[number]["value"];
 };
@@ -104,13 +120,14 @@ export type RawParams = Record<string, string | string[] | undefined>;
 const list = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : []).map((s) => s.trim()).filter(Boolean);
 const one = (v: string | string[] | undefined) => list(v)[0];
 
-export function parseFilters(p: RawParams): Filters {
+export function parseFilters(p: RawParams, rate: number): Filters {
   return {
     q: one(p.q)?.slice(0, 80),
     category: list(p.category).filter((c): c is Category => c in CATEGORY_LABELS),
     audience: list(p.for).filter((a): a is Audience => a in AUDIENCE_LABELS),
     brand: list(p.brand),
     price: PRICE_BANDS.find((b) => b.value === one(p.price))?.value,
+    rate,
     size: list(p.size),
     sort: SORTS.find((s) => s.value === one(p.sort))?.value ?? "featured",
   };
@@ -123,7 +140,7 @@ function matches(p: Product, f: Filters, skip?: keyof Filters) {
     (skip === "category" || f.category.length === 0 || f.category.includes(p.category)) &&
     (skip === "audience" || f.audience.length === 0 || f.audience.includes(p.audience) || (p.audience === "unisex" && f.audience.some((a) => a === "men" || a === "women"))) &&
     (skip === "brand" || f.brand.length === 0 || f.brand.includes(p.brand)) &&
-    (skip === "price" || !band || (p.price >= band.min && p.price < band.max)) &&
+    (skip === "price" || !band || inBand(p.price, band, f.rate)) &&
     (skip === "size" || f.size.length === 0 || p.sizes.some((s) => f.size.includes(s)))
   );
 }
@@ -148,7 +165,7 @@ export function filterOptions(f: Filters) {
     audience: count("audience", (p): Audience[] => (p.audience === "unisex" ? ["men", "women"] : [p.audience])),
     brand: count("brand", (p) => [p.brand]),
     size: count("size", (p) => p.sizes),
-    price: count("price", (p) => PRICE_BANDS.filter((b) => p.price >= b.min && p.price < b.max).map((b) => b.value)),
+    price: count("price", (p) => PRICE_BANDS.filter((b) => inBand(p.price, b, f.rate)).map((b) => b.value)),
   };
 }
 

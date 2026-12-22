@@ -56,9 +56,9 @@ export const terms = (f: Facts): Policy => ({
       title: "Prices, delivery charges and pricing errors",
       body: [
         `${f.currencyText} Your bank may charge its own fees.`,
-        "The price you see at checkout is the final price. No taxes or charges are added on top, apart from the delivery charge shown.",
+        "The price you see at checkout is the final price you pay to us. We add no taxes or charges on top, apart from the delivery charge shown.",
         `Delivery costs ${f.deliveryPrice} for orders under ${f.freeFrom} and is free for orders of ${f.freeFrom} or more. The delivery charge is shown as a separate line in your cart and at checkout, and the total you see before you pay includes every charge you have to pay to us. There are no other fees from us.`,
-        "You do not pay anything when your order is delivered. Some orders are sent from the European Union; if a carrier ever asks you for import tax or customs charges, contact us and we will pay them. See our [Shipping Policy](/policies/shipping).",
+        "In the UK and the EU you do not pay anything when your order is delivered: if a carrier ever asks you for import tax or customs charges, contact us and we will pay them. If your order is delivered to any other country, import duty, taxes and customs handling fees are not included in our price and you pay them yourself. See our [Shipping Policy](/policies/shipping).",
         "We check prices carefully, but mistakes can happen. If we find that a price was clearly wrong (for example, a price that is obviously far too low), we will tell you before we accept your order and you can choose to order at the correct price or cancel. If you cancel, we refund what you paid in full.",
       ],
     },
@@ -86,7 +86,7 @@ export const terms = (f: Facts): Policy => ({
       id: "delivery",
       title: "Delivery",
       body: [
-        `We currently deliver to addresses in ${f.countries} only. Delivery charges and timescales are explained in our [Shipping Policy](/policies/shipping).`,
+        `We currently deliver to addresses in ${f.countries}. Delivery charges and timescales are explained in our [Shipping Policy](/policies/shipping).`,
         "Unless we agree a different date with you, we will deliver your order without undue delay and no later than 30 days after the contract is made. If we cannot, we will contact you, and you may have the right to cancel and get a full refund.",
         "The goods are your responsibility from the time they are delivered to you or to someone you nominate. You own the goods once we have received full payment.",
       ],
@@ -155,7 +155,7 @@ export const terms = (f: Facts): Policy => ({
       id: "law",
       title: "Law and courts",
       body: [
-        "These terms are governed by the law of England and Wales. You can bring legal proceedings in the courts of England and Wales. If you live in Scotland you can also bring proceedings in Scotland, and if you live in Northern Ireland you can also bring proceedings in Northern Ireland.",
+        "These terms are governed by the law of England and Wales. You can bring legal proceedings in the courts of England and Wales. If you live in Scotland you can also bring proceedings in Scotland, and if you live in Northern Ireland you can also bring proceedings in Northern Ireland. If you live in another country, you also keep any protection that the mandatory consumer law of your country gives you, including the right to go to your local courts where that law allows it.",
         "If a court decides that part of these terms is unenforceable, the rest stays in force.",
         "A delay by us in enforcing these terms does not mean we give up our rights.",
       ],

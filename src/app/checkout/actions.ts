@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { isCountry } from "@/config/countries";
+import { isCountry, needsPostcode } from "@/config/countries";
 import { userAddress } from "@/lib/addresses";
 import { attemptKey, currentUser, recordAttempt, siteUrl, tooManyAttempts } from "@/lib/auth";
 import { findVariant } from "@/lib/catalog";
@@ -70,7 +70,7 @@ const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
 /**
  * Guest checkout: no account. Every field the payment provider and the carrier need is asked here and checked on the
- * server: e-mail, first name + surname, phone with country code, UK address (blocked areas refused).
+ * server: e-mail, first name + surname, phone with country code, delivery address (blocked areas refused).
  */
 export async function placeGuestOrder(_: GuestState, form: FormData): Promise<GuestState> {
   const v = (k: string, max = 150) => String(form.get(k) ?? "").trim().slice(0, max);
@@ -79,8 +79,8 @@ export async function placeGuestOrder(_: GuestState, form: FormData): Promise<Gu
   if (!paymentsAvailable()) return fail("Card payment is temporarily unavailable. Please try again later — nothing has been charged.");
   if (!EMAIL.test(values.email)) return fail("Please enter a valid e-mail address.");
   if (!splitName(values.full_name) || !normalizePhone(values.phone)) return fail(DETAILS_HELP);
-  if (!values.line1 || !values.city || !values.postcode) return fail("Please fill in your address, city and postcode.");
-  if (!isCountry(values.country)) return fail("We currently deliver to the UK only.");
+  if (!values.line1 || !values.city || (needsPostcode(values.country) && !values.postcode)) return fail("Please fill in your address, city and postcode.");
+  if (!isCountry(values.country)) return fail("Please choose a country from the list.");
   const address: Address = { full_name: values.full_name, phone: normalizePhone(values.phone)!, line1: values.line1, line2: values.line2, city: values.city, postcode: values.postcode, country: values.country };
   const blocked = deliveryBlock(address, readSettings());
   if (blocked) return fail(blocked);

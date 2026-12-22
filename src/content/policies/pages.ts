@@ -13,7 +13,7 @@ export const faq = (f: Facts): Policy => ({
       id: "ordering",
       title: "Ordering and your account",
       body: [
-        "**Do I need an account to shop?** No. You can check out as a guest: we ask for your e-mail, name, phone number (with the country code) and UK delivery address, and e-mail you a private link to your order. An account is optional and keeps your addresses, wishlist and orders in one place.",
+        "**Do I need an account to shop?** No. You can check out as a guest: we ask for your e-mail, name, phone number (with the country code) and delivery address, and e-mail you a private link to your order. An account is optional and keeps your addresses, wishlist and orders in one place.",
         "**I didn’t get the confirmation e-mail.** Check your spam folder, then sign in and use “Send the link again” on your account page.",
         "**I forgot my password.** Use “Forgot your password?” on the sign-in page. The reset link works once and expires after 1 hour.",
         "**Can I change or cancel my order?** E-mail us as soon as possible with your order number. Before dispatch we can cancel it and refund you in full; after delivery you can use your 14-day right to cancel — see our [Return Policy](/policies/returns).",
@@ -25,12 +25,13 @@ export const faq = (f: Facts): Policy => ({
       id: "delivery",
       title: "Delivery",
       body: [
-        `**Where do you deliver?** At the moment to ${f.countries} only.`,
-        `**How much is delivery?** ${f.deliveryPrice} for orders under ${f.freeFrom}; free from ${f.freeFrom}. You see the delivery charge as a separate line before you pay.`,
-        "**How long will delivery take?** Usually 7–10 working days after payment. This is an estimate; if your delivery is delayed, we will let you know. See our [Shipping Policy](/policies/shipping).",
-        "**Do you deliver to Northern Ireland and the Scottish islands?** Yes. We can’t deliver to the Channel Islands, the Isle of Man, BFPO addresses or PO boxes, or to other European countries for now.",
+        `**Where do you deliver?** We deliver to ${f.countries}. ${f.worldwide ? "The countries we cannot deliver to are listed in our [Shipping Policy](/policies/shipping)." : ""}`,
+        `**How much is delivery?** ${f.deliveryPrice} for orders under ${f.freeFrom}; free from ${f.freeFrom}, the same for every country. You see the delivery charge as a separate line before you pay.`,
+        "**How long will delivery take?** To the UK, usually 7–10 working days after payment; to other countries it can take longer. This is an estimate; if your delivery is delayed, we will let you know. See our [Shipping Policy](/policies/shipping).",
+        "**Do you deliver to Northern Ireland and the Scottish islands?** Yes. We can’t deliver to the Channel Islands, the Isle of Man, BFPO addresses or PO boxes.",
         "**Will I get a tracking number?** Yes — we e-mail it to you when your order is dispatched.",
-        "**Where are orders sent from?** We work with fulfilment partners, and your order may be sent from the European Union, for example from Spain. You never pay anything on delivery: if a carrier asks for import tax or customs charges, contact us and we will pay them.",
+        "**Where are orders sent from?** We work with fulfilment partners, and your order may be sent from the European Union, for example from Spain. ",
+        "**Will I pay customs charges?** Not in the UK or the EU: if a carrier asks for import tax or customs charges, contact us and we will pay them. In other countries your customs may charge import duty and taxes, which you pay yourself.",
         "**My parcel is damaged or missing.** E-mail us with your order number and photos; we will arrange a replacement or refund.",
       ],
     },
@@ -50,7 +51,7 @@ export const faq = (f: Facts): Policy => ({
       body: [
         "**How can I pay?** By Visa or Mastercard on our payment provider’s secure page. We never see or store your card number.",
         `**Which currency do I pay in?** ${f.currencyText.replace(/ \[Payment Policy\]\(\/policies\/payment\)/, " Payment Policy")} Your bank may add its own fees.`,
-        "**Will I pay anything extra?** No. The price at checkout is final; the only addition is the delivery charge shown before you pay.",
+        "**Will I pay anything extra?** Not to us: the only addition is the delivery charge shown before you pay. Outside the UK and the EU, your country’s customs may charge import duty and taxes.",
         "**My payment was declined.** You have not been charged. Open the order in your account and choose “Pay now” to try again, or contact your bank.",
       ],
     },
@@ -103,7 +104,7 @@ export const about = (f: Facts): Policy => ({
       body: [
         {
           list: [
-            "Clear prices: the total before you pay includes the delivery charge, with no hidden fees.",
+            "Clear prices: the total before you pay includes the delivery charge, with no hidden fees from us.",
             "Secure payment: card details go only to our payment provider’s page.",
             "Honest availability: we check availability after your order and refund you in full if we cannot supply an item.",
             "Your rights first: you can cancel within 14 days, and our policies never reduce your legal rights.",

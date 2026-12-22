@@ -12,7 +12,7 @@ async function fillGuest(page: Page, f: Partial<Record<"email" | "phone" | "full
   await page.getByLabel("Phone").fill(d.phone);
   await page.getByLabel("Full name").fill(d.full_name);
   await page.getByLabel("Address line 1").fill(d.line1);
-  await page.getByLabel("City").fill(d.city);
+  await page.getByLabel(/^City/).fill(d.city);
   await page.getByLabel("Postcode").fill(d.postcode);
   await page.getByLabel(/I have read and accept/).check();
   return d;

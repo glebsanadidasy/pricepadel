@@ -4,7 +4,7 @@ import { convert, CURRENCY_COOKIE, DEFAULT_CURRENCY, formatMinor, isCurrency, ty
 import { readSettings } from "./catalog-store";
 import { enabledCurrencies, maybeRefreshRates, rateInfo } from "./fx";
 
-/** The visitor's currency; a currency that is switched off (no fresh rate) falls back to GBP. */
+/** The visitor's currency; a currency that is switched off (no fresh rate) falls back to the first one that is on. */
 export async function getCurrency(): Promise<CurrencyCode> {
   maybeRefreshRates();
   const v = (await cookies()).get(CURRENCY_COOKIE)?.value;

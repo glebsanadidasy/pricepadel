@@ -68,7 +68,7 @@ export default async function AdminOverview() {
     )}
     {fxProblems.length > 0 && (
       <p role="alert" className="mt-[20px] border-l-4 border-[#c0392b] bg-[#fdecea] px-[16px] py-[10px] text-[15px] text-ink">
-        Currency switched off: {fxProblems.map((x) => `${x.c} (${x.r.problem})`).join(", ")}. Customers see GBP only.{" "}
+        Exchange rate problem: {fxProblems.map((x) => `${x.c} (${x.r.problem})`).join(", ")}. If no other currency is on, customers still see it at the last known rate — please update the rate.{" "}
         <Link href="/admin/settings" className="text-royal underline">
           Exchange rates
         </Link>

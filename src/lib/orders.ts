@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { BUSINESS } from "@/config/site";
-import { countryName } from "@/config/countries";
+import { countryName, customerPaysDuties, DUTIES_NOTE } from "@/config/countries";
 import { convert, formatMinor, type CurrencyCode } from "@/config/currency";
 import { readCatalog, readOffers } from "./catalog-store";
 import type { ResolvedCart } from "./cart";
@@ -39,6 +39,8 @@ export type OrderRow = {
 
 export const orderItems = (o: OrderRow) => JSON.parse(o.items_json) as OrderItem[];
 export const orderAddress = (o: OrderRow) => JSON.parse(o.address_json) as Address;
+/** Formats GBP pence of an order in the currency and rate it was charged with. */
+export const orderMoney = (o: OrderRow) => (pence: number) => formatMinor(convert(pence, o.rate), o.currency);
 export const charged = (o: OrderRow) => formatMinor(o.total_charged, o.currency);
 
 /** Creates the order (Awaiting payment) and a payment session for the gateway, in one transaction. */
@@ -236,7 +238,7 @@ const STATUS_MAIL: Partial<Record<OrderStatus, { subject: string; text: string }
     subject: "accepted",
     text: "Good news: the items in your order are available and we have accepted your order. This e-mail is our acceptance of your order (see our Terms & Conditions). We will e-mail you again when it has been dispatched.",
   },
-  Shipped: { subject: "dispatched", text: "Your order has been dispatched. Delivery usually takes 7–10 working days after payment (an estimate); we will tell you if it is delayed." },
+  Shipped: { subject: "dispatched", text: "Your order has been dispatched. Delivery to the UK usually takes 7–10 working days after payment (an estimate); other countries can take longer. We will tell you if it is delayed." },
   Delivered: { subject: "delivered", text: "Your order has been marked as delivered. If anything is wrong with it, please reply to this e-mail." },
   Cancelled: {
     subject: "cancelled",
@@ -278,7 +280,7 @@ function itemLines(o: OrderRow, withSource: boolean) {
   const offers = withSource ? readOffers() : {};
   const catalog = withSource ? new Map(readCatalog().map((p) => [p.id, p])) : new Map();
   return orderItems(o).map((i) => {
-    const line = `- ${i.qty} × ${i.name} (${[i.colour, i.size].filter(Boolean).join(", ") || "one size"}), SKU ${i.sku} — ${formatMinor(i.unitPrice, "GBP")} each`;
+    const line = `- ${i.qty} × ${i.name} (${[i.colour, i.size].filter(Boolean).join(", ") || "one size"}), SKU ${i.sku} — ${withSource ? formatMinor(i.unitPrice, "GBP") : orderMoney(o)(i.unitPrice)} each`;
     if (!withSource) return line;
     const offer = offers[i.productId];
     const v = offer?.variants[i.sku];
@@ -288,10 +290,14 @@ function itemLines(o: OrderRow, withSource: boolean) {
 }
 
 function addressBlock(a: Address) {
-  return [a.full_name, a.line1, a.line2, `${a.postcode} ${a.city}`, countryName(a.country), a.phone && `Phone: ${a.phone}`].filter(Boolean).join("\n");
+  return [a.full_name, a.line1, a.line2, `${a.postcode} ${a.city}`.trim(), countryName(a.country), a.phone && `Phone: ${a.phone}`].filter(Boolean).join("\n");
 }
 
 function sendOrderEmails(o: OrderRow) {
+  const money = orderMoney(o);
+  const address = orderAddress(o);
+  // The customer sees the currency they paid in; the shop's own copy keeps GBP next to it.
+  const customerTotals = [`Subtotal: ${money(o.subtotal_gbp)}`, `Delivery: ${o.delivery_gbp === 0 ? "Free delivery" : money(o.delivery_gbp)}`, `Total: ${charged(o)}`];
   const totals = [
     `Subtotal: ${formatMinor(o.subtotal_gbp, "GBP")}`,
     `Delivery: ${o.delivery_gbp === 0 ? "Free delivery (£0.00)" : formatMinor(o.delivery_gbp, "GBP")}`,
@@ -311,7 +317,7 @@ function sendOrderEmails(o: OrderRow) {
       ...totals,
       "",
       "Delivery address:",
-      addressBlock(orderAddress(o)),
+      addressBlock(address),
       "",
       `Terms accepted: ${o.terms_accepted_at}`,
     ].join("\n"),
@@ -329,10 +335,11 @@ function sendOrderEmails(o: OrderRow) {
       "Items:",
       ...itemLines(o, false),
       "",
-      ...totals,
+      ...customerTotals,
       "",
       "Delivery address:",
-      addressBlock(orderAddress(o)),
+      addressBlock(address),
+      ...(customerPaysDuties(address.country) ? ["", DUTIES_NOTE] : []),
       "",
       `Questions? ${BUSINESS.email}, ${BUSINESS.phone} (${BUSINESS.hours}).`,
     ].join("\n"),

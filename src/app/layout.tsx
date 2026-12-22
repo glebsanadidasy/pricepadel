@@ -22,7 +22,7 @@ const lato = Lato({
 
 export const metadata: Metadata = {
   title: { default: `${BUSINESS.name} — padel rackets, shoes, bags and accessories`, template: `%s | ${BUSINESS.name}` },
-  description: "Padel rackets, shoes, bags, balls, apparel and accessories for men, women and kids. Delivery to the UK.",
+  description: "Padel rackets, shoes, bags, balls, apparel and accessories for men, women and kids. International delivery.",
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   robots: { index: false, follow: false }, // preview — opened for search engines at launch
 };

@@ -6,7 +6,8 @@ import { readSettings, writeSettings, type FxSettings } from "./catalog-store";
  * - Once a day the public ECB euro reference rates are read (no key, no account) and stored in settings.fx.
  * - Shown rate = ECB cross rate × (1 + margin %), margin set in the admin panel (default 2 %).
  * - A manual rate from the admin panel replaces the ECB rate.
- * - A rate older than 3 days switches that currency off (prices fall back to GBP) and the admin panel warns.
+ * - A rate older than 3 days switches that currency off and the admin panel warns. If no other
+ *   chosen currency is left, its last known rate stays in use: a euro shop never turns into a pound shop (owner, Dec 2026).
  * The customer is charged exactly the amount shown: the order stores the rate it was priced with.
  */
 export type FxCode = "EUR" | "USD";
@@ -37,12 +38,15 @@ export function rateInfo(code: FxCode, fx: FxSettings, now = Date.now()): RateIn
 
 /**
  * Currencies a customer can use now: the ones chosen in the admin panel, minus any without a fresh rate.
- * If none is left (e.g. the only currency is EUR and its rate is too old), prices fall back to GBP and the admin is warned.
+ * If none is left (e.g. the only currency is EUR and its rate is too old), the last known rate is used and the admin is warned;
+ * GBP only when there has never been a rate.
  */
 export function enabledCurrencies(): ("GBP" | FxCode)[] {
   const s = readSettings();
   const usable = s.currencies.filter((c) => c === "GBP" || rateInfo(c, s.fx).enabled);
-  return usable.length ? usable : ["GBP"];
+  if (usable.length) return usable;
+  const lastKnown = s.currencies.filter((c) => c !== "GBP" && rateInfo(c, s.fx).rate);
+  return lastKnown.length ? lastKnown : ["GBP"];
 }
 
 /** Parses the ECB daily XML into GBP→EUR and GBP→USD cross rates. */

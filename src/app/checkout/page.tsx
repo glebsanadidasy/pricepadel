@@ -4,11 +4,11 @@ import { redirect } from "next/navigation";
 import { AddressForm } from "@/components/account/AccountForms";
 import { PageHero } from "@/components/layout/PageHero";
 import { Notice, SubmitButton } from "@/components/ui/Form";
-import { countryName } from "@/config/countries";
+import { countryName, customerPaysDuties, deliveryArea, DUTIES_NOTE } from "@/config/countries";
 import { resendVerification } from "@/app/account/actions";
 import { userAddresses } from "@/lib/addresses";
 import { paymentDetailsProblem } from "@/lib/customer-details";
-import { deliveryBlock, readSettings } from "@/lib/catalog-store";
+import { deliveryBlock, deliveryCountries, readSettings } from "@/lib/catalog-store";
 import { GuestCheckoutForm } from "@/components/checkout/GuestCheckoutForm";
 import { PayButton } from "@/components/checkout/PayButton";
 import { currentUser } from "@/lib/auth";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 
 const ERRORS: Record<string, string> = {
   terms: "Please accept the Terms & Conditions to continue.",
-  address: "Please choose a delivery address we can deliver to (UK mainland, Northern Ireland and Scottish islands; not the Channel Islands, Isle of Man, BFPO or PO boxes).",
+  address: "Please choose a delivery address we can deliver to (not the Channel Islands, Isle of Man, BFPO or PO boxes).",
   changed: "Prices or stock changed while you were checking out. Please review the updated summary.",
   verify: "Please confirm your e-mail before placing an order.",
   details: "Your delivery address needs a first name and surname and a phone number with the country code (for example +44 7700 900123). Please add a new address below.",
@@ -49,7 +49,7 @@ function OrderSummary({ cart, money }: { cart: ResolvedCart; money: Awaited<Retu
           <dd className="text-ink">{money.format(cart.subtotal)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt>{cart.delivery === 0 ? "Free delivery" : "Delivery (UK)"}</dt>
+          <dt>{cart.delivery === 0 ? "Free delivery" : "Delivery"}</dt>
           <dd className="text-ink">{money.format(cart.delivery)}</dd>
         </div>
         <div className="flex justify-between">
@@ -62,10 +62,10 @@ function OrderSummary({ cart, money }: { cart: ResolvedCart; money: Awaited<Retu
         </div>
       </dl>
       <p className="mt-[8px] text-[13px] leading-[19px] text-[#888]" data-testid="delivery-terms">
-        Delivery to the UK: {money.format(cart.deliveryPrice)}, free on orders of {money.format(cart.freeFrom)} or more.
+        Delivery to {deliveryArea(readSettings().delivery.countries)}: {money.format(cart.deliveryPrice)}, free on orders of {money.format(cart.freeFrom)} or more.
         {cart.delivery > 0 && ` Add ${money.format(cart.freeFrom - cart.subtotal)} more for free delivery.`}
       </p>
-      <p className="mt-[6px] text-[13px] text-[#888]">Charged in {money.currency}. No other charges on delivery.</p>
+      <p className="mt-[6px] text-[13px] text-[#888]">Charged in {money.currency}. UK and EU: nothing more to pay on delivery. Other countries: customs may charge import duty or tax, which you pay.</p>
     </>
   );
 }
@@ -76,7 +76,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   if (cart.lines.length === 0 || !cart.ok) redirect("/cart");
   const money = await getMoney();
   const settings = readSettings();
-  const deliverTo = settings.delivery.countries;
+  const deliverTo = deliveryCountries(settings);
 
   // No account: guest checkout with every field the payment provider needs.
   if (!user) {
@@ -132,6 +132,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                       <input type="radio" name="address" value={a.id} defaultChecked={i === addresses.length - 1} required className="mt-[4px] accent-royal" />
                       <span>
                         {a.full_name}, {a.line1}, {a.postcode} {a.city}, {countryName(a.country)}
+                        {customerPaysDuties(a.country) && <span className="block text-[13px] text-[#888]">{DUTIES_NOTE}</span>}
                         {paymentDetailsProblem(a) && <span className="block text-[#c0392b]">Needs first name, surname and a phone number with the country code.</span>}
                       </span>
                     </label>

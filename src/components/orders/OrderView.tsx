@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Notice, SubmitButton } from "@/components/ui/Form";
-import { countryName } from "@/config/countries";
-import { formatMinor } from "@/config/currency";
-import { charged, orderAddress, orderEvents, orderItems, type OrderRow } from "@/lib/orders";
+import { countryName, customerPaysDuties, DUTIES_NOTE } from "@/config/countries";
+import { charged, orderAddress, orderEvents, orderItems, orderMoney, type OrderRow } from "@/lib/orders";
 import { orderAgain, payAgain } from "@/app/checkout/actions";
 
 /** One order, as its customer (account or guest with the private link) sees it. */
 export function OrderView({ o, payUnavailable, token }: { o: OrderRow; payUnavailable: boolean; token?: string }) {
   const a = orderAddress(o);
+  const money = orderMoney(o);
   return (
     <div className="max-w-[760px] space-y-[24px]">
       <div className="flex flex-wrap items-center gap-[12px]">
@@ -47,18 +47,18 @@ export function OrderView({ o, payUnavailable, token }: { o: OrderRow; payUnavai
               </Link>{" "}
               <span className="text-[#888]">{[i.colour, i.size].filter(Boolean).join(" · ")}</span>
             </span>
-            <span className="whitespace-nowrap text-ink">{formatMinor(i.unitPrice * i.qty, "GBP")}</span>
+            <span className="whitespace-nowrap text-ink">{money(i.unitPrice * i.qty)}</span>
           </li>
         ))}
       </ul>
       <dl className="space-y-[6px] text-[15px]">
         <div className="flex justify-between">
           <dt>Subtotal</dt>
-          <dd>{formatMinor(o.subtotal_gbp, "GBP")}</dd>
+          <dd>{money(o.subtotal_gbp)}</dd>
         </div>
         <div className="flex justify-between">
           <dt>{o.delivery_gbp === 0 ? "Free delivery" : "Delivery"}</dt>
-          <dd>{formatMinor(o.delivery_gbp, "GBP")}</dd>
+          <dd>{money(o.delivery_gbp)}</dd>
         </div>
         <div className="flex justify-between font-bold text-ink">
           <dt>Total</dt>
@@ -71,6 +71,7 @@ export function OrderView({ o, payUnavailable, token }: { o: OrderRow; payUnavai
           {a.full_name}, {a.line1}
           {a.line2 && `, ${a.line2}`}, {a.postcode} {a.city}, {countryName(a.country)}
         </p>
+        {customerPaysDuties(a.country) && <p className="mt-[6px] text-[13px] text-[#888]">{DUTIES_NOTE}</p>}
       </section>
       <section className="text-[14px]">
         <h3 className="font-bold text-ink">History</h3>

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { placeGuestOrder } from "@/app/checkout/actions";
-import { COUNTRIES } from "@/config/countries";
-import { Field, inputClass, Notice } from "@/components/ui/Form";
+import { CountryFields } from "@/components/ui/CountryFields";
+import { Field, Notice } from "@/components/ui/Form";
 import { PayButton } from "./PayButton";
 
 /**
  * Guest checkout: every field the payment provider and the carrier need — e-mail, first name and surname,
- * phone with country code, UK address. All are checked again on the server. `summary` is the server-rendered order summary.
+ * phone with country code, delivery address. All are checked again on the server. `summary` is the server-rendered order summary.
  */
 export function GuestCheckoutForm({ expected, countries, summary }: { expected: string; countries: string[]; summary: React.ReactNode }) {
   const [state, action] = useActionState(placeGuestOrder, undefined);
@@ -37,21 +37,7 @@ export function GuestCheckoutForm({ expected, countries, summary }: { expected: 
           </div>
           <Field label="Address line 1" name="line1" autoComplete="address-line1" required defaultValue={v.line1} />
           <Field label="Address line 2" name="line2" autoComplete="address-line2" defaultValue={v.line2} />
-          <Field label="City" name="city" autoComplete="address-level2" required defaultValue={v.city} />
-          <Field label="Postcode" name="postcode" autoComplete="postal-code" required defaultValue={v.postcode} />
-          <label className="block text-[14px] text-ink sm:col-span-2">
-            <span className="font-bold">
-              Country<span className="text-[#c0392b]"> *</span>
-            </span>
-            <select name="country" defaultValue={v.country || "GB"} autoComplete="country" className={`${inputClass} mt-[6px]`}>
-              {COUNTRIES.filter(([code]) => countries.includes(code)).map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="text-[13px] text-[#888] sm:col-span-2">UK only, including Northern Ireland and the Scottish islands. We can’t deliver to the Channel Islands, the Isle of Man, BFPO or PO boxes.</p>
+          <CountryFields key={v.country} countries={countries} city={v.city} postcode={v.postcode} country={v.country} />
         </section>
       </div>
       <div className="self-start border border-line p-[22px]">

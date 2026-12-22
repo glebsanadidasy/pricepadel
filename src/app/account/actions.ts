@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BUSINESS } from "@/config/site";
-import { isCountry } from "@/config/countries";
+import { isCountry, needsPostcode } from "@/config/countries";
 import {
   attemptKey, currentUser, hashPassword, randomToken, recordAttempt, requireUser, sha256, signInCustomer, signOutCustomer, siteUrl, tooManyAttempts, verifyPassword,
 } from "@/lib/auth";
@@ -141,12 +141,12 @@ export async function addAddress(_: FormState, form: FormData): Promise<FormStat
     country: str(form, "country", 2),
     phone: str(form, "phone", 30),
   };
-  if (!a.full_name || !a.line1 || !a.city || !a.postcode) return { error: "Please fill in name, address, city and postcode." };
+  if (!a.full_name || !a.line1 || !a.city || (needsPostcode(a.country) && !a.postcode)) return { error: "Please fill in name, address, city and postcode." };
   // Needed by the payment provider and the carrier: first name + surname, phone with country code.
   const detailsProblem = paymentDetailsProblem(a);
   if (detailsProblem) return { error: detailsProblem };
   a.phone = normalizePhone(a.phone)!;
-  if (!isCountry(a.country)) return { error: "We currently deliver to the UK only — please choose a country from the list." };
+  if (!isCountry(a.country)) return { error: "Please choose a country from the list." };
   const blocked = deliveryBlock(a, readSettings());
   if (blocked) return { error: blocked };
   const count = (db().prepare("SELECT COUNT(*) AS n FROM addresses WHERE user_id = ?").get(u.id) as { n: number }).n;

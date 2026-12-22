@@ -44,7 +44,7 @@ test("catalogue and cart work without an account; prices come from the server", 
   await expect(page.getByText(gbp(retail)).first()).toBeVisible();
   await addToCart(page, product.slug);
   await page.goto("/cart");
-  await expect(page.getByText(delivery === 0 ? "Free delivery" : "Delivery (UK)", { exact: true })).toBeVisible();
+  await expect(page.getByText(delivery === 0 ? "Free delivery" : "Delivery", { exact: true })).toBeVisible();
   await expect(page.getByText(gbp(retail)).first()).toBeVisible();
   // A forged cart cookie with an unknown SKU is refused by the server.
   await page.context().addCookies([{ name: "pp_cart", value: JSON.stringify([{ sku: "PP-FAKE-1", qty: 1 }]), url: page.url() }]);
